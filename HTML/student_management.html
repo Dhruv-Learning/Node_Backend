@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Management System</title>
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+</head>
+<body class="bg-[url(https://static1.squarespace.com/static/5cd3306423d7770001a2f453/t/5d4c9f3117317700019459ff/1565302612041/480p+test1.gif?format=2500w)]">
+  <main class="flex flex-col justify-center items-center  w-200 mt-15 p-10 py-20 m-auto rounded-xl backdrop-blur-xl">
+
+    <h2 class="text-4xl font-bold mb-5 text-white">Student Data</h2>
+
+    <form id="form" onsubmit="submit_form(event)" action="" id="form" class=" flex flex-col gap-5">
+
+      <input type="text" placeholder="Enter Student name.." required id="student" name="student_name" class="w-150 p-3 text-white text-xl border-none shadow-md shadow-white rounded-xl" >
+
+      <input type="number" placeholder="Roll no." required id="roll_no" name="roll_no" class="w-150 p-3 text-white text-xl border-none shadow-md shadow-white rounded-xl">
+
+      <input type="number" placeholder="Standard.." required id="std" name="std" class="w-150 shadow-md rounded-xl p-3 text-white text-xl border-none shadow-white">
+
+      <button type="submit" class=" p-2 px-4 py-3 rounded-lg text-lg w-35 hover:bg-linear-to-r from-cyan-600 to-blue-600 text-white font-bold m-auto bg-linear-to-r from-cyan-700 to-blue-700">Add student</button>
+
+    </form>
+  </main>
+
+  <section class="" id="student_data">
+    <table id="student_data_table" class="border-3 m-auto mt-5">
+
+      <thead id="table_head">
+        <tr class=" flex gap-15 p-2">
+          <th>Name</th>
+          <th>Roll no.</th>
+          <th>Class</th>
+          <th colspan="2">Actions</th>
+        </tr>
+      </thead>
+
+      <tbody id="table_body">
+        
+      </tbody>
+
+    </table>
+     </section>
+  
+
+
+  <script>
+    let base_url= "http://localhost:3000/"
+    window.onload = onLoad_data;
+
+    async function onLoad_data(){
+      const res =await fetch(base_url);
+      const data =await res.json()
+    }
+
+    let table_body =document.getElementById("table_body");
+    table_body.innerHTML="";
+
+    data.map((d)=>{
+        table_body.innerHTML+=
+        `
+        <tr>
+          <td>${d.student_name}</td>
+          <td>${d.roll_no}</td>
+          <td>${d.std}</td>
+          <td> <button onclick="edit_student(${d.roll_no})">Edit</button> <button onclick="rev_student(${d.roll_no})">Remove</button> </td>
+        </tr>
+        `
+    })
+
+    async function submit_form(e){
+      e.preventDefault();
+      let student_name =document.getElementById("student_name").value
+      let roll_no =document.getElementById("roll_no").value
+      let std =document.getElementById("std").value
+      let form =document.getElementById("form");
+
+      
+
+      await fetch(`${base_url}`,{
+        method:"POST",
+        headers:{'content-type':'application/json'},
+        body:JSON.stringify({student_name,roll_no,std})
+      })
+      student_name="";
+      roll_no="";
+      std="";
+      onLoad_data();
+    }
+
+
+
+    // Edit Student Data-----
+    async function edit_student(rn) {
+
+      await fetch(`${base_url}/${rn}`,)
+
+    }
+
+    // Delete Student Data----
+
+    async function rev_student(rn) {
+      await fetch(`${base_url}/${rn}`,
+        {
+          method:"DELETE",
+        }
+      )
+      onLoad_data();
+      
+    }
+
+
+
+  </script>
+</body>
+</html>

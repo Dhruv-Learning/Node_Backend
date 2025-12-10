@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SignUp</title>
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+</head>
+<body>
+  <main class="flex  rounded-xl items-center justify-center h-100 w-150 m-auto mt-20 bg-green-200 shadow-xl hover:scale-1.1 transition-all" >
+
+<form action="/signup" method="POST" onsubmit="submitForm(event)" class="flex flex-col gap-4 items-center justify-center">
+
+  <h2 class=" text-gray-700 text-2xl font-bold">SignUp</h2>
+    <input type="text" name="username" required placeholder="Enter the username"
+    class="shadow-xl  p-2 rounded-lg w-100 focus:ring-2 focus:ring-yellow-500">
+
+    <input type="password" name="password" required placeholder="Enter the password"
+    class="shadow-xl  p-2 rounded-lg focus:ring-2 focus:ring-yellow-500 w-100">
+
+    <p>I have already account ? <span><a href="/Backend/HTML/login.html" class="italic text-blue-700 underline">login</a></span></p>
+
+    <button type="submit" 
+    class="border p-2 rounded-lg hover:scale-1.5 bg-blue-400 font-semibold text-white border-none px-3 py-2">SignUP</button>
+  </form>
+            <p id="para"></p>
+  </main>
+  
+
+   <script>
+    async function submitForm(e) {
+      e.preventDefault();
+      const form = e.target;
+      const data = {
+        username: form.username.value,
+        password: form.password.value,
+      };
+      
+      const res = await fetch("/signup", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data),
+      });
+      
+      const text = await res.text();
+      document.body.innerHTML = text;
+    }
+  </script>
+
+  <br><a href="/">Back to Home</a>
+
+</body>
+</html>
