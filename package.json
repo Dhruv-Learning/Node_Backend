@@ -18,7 +18,7 @@
   "main": "Crypto.js",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
-    "start": "node charServer.js"
+    "start": "node chatServer.js"
   },
   "keywords": [],
   "author": "",
