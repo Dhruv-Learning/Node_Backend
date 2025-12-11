@@ -1,83 +1,72 @@
-const User = require('../Model/UserModel');
-const bcrypt = require('bcryptjs');
-const jwt = require('jsonwebtoken');
+const User = require("../Model/UserModel");
+const bcrypt = require("bcryptjs");
+const jwt = require("jsonwebtoken");
 
-// SignUp Functionality
-const signup = async (req, res) => {
+exports.signup = async (req, res) => {
+  try {
+    const { name, email, password } = req.body;
 
-  console.log("hellooo");
-  
+    if (!name || !email || !password)
+      return res.status(400).json({ message: "All fields required" });
 
-  const { username, password, email } = req.body;
-  console.log(username,password,email);
-  
+    const exists = await User.findOne({ email });
 
-  if (!username) {
-      return res.status(400).json({ message: 'Username are required' });
-  }
-  try{ 
+    if (exists)
+      return res.status(400).json({ message: "Email exists" });
 
-    const existingUser = await User.findOne( { username } );
-    if(existingUser){
-      return res.status(409).json({ message: 'Username already exists' });
-    }
+    const passwordHash = await bcrypt.hash(password, 10);
 
-     const hashPassword = await bcrypt.hash(password, 10);
-    const newUser = new User({
-      username,
-      password: hashPassword,
-      email
-    });
-    await newUser.save();
-    res.status(201).json({ message: 'User registered successfully' });
+    const user = await User.create({ name, email, passwordHash });
 
-  }
-  catch(error){
-    res.status(500).json({ message: `Error registering user: ${error}` });
-  }
-}
-
-
-
-// Login Functionality
-const login = async (req,res)=>{
-
-  const { username, password } = req.body;
-  
-  if(!username || !password){
-    return res.status(400).json({ message: 'Username and password are required' });
-  }
-  try{
-    const user = await User.findOne({ username });
-    console.log(user);
-    
-    if(!user){
-      return res.status(404).json({ message: 'User not found' });
-    }
-
-    const isPasswordValid = await bcrypt.compare(password, user.password);
-    if(!isPasswordValid){
-      return res.status(401).json({ message: 'Invalid password' });
-    }
     const token = jwt.sign(
-      { id: user._id, username: user.username },
-      process.env.JSON_SECRET_KEY,
-      { expiresIn: '1h' }
+      { id: user._id },
+      process.env.JWT_SECRET || "secret123",
+      { expiresIn: "7d" }
     );
-    res.status(200).json({message:"Login successful", token, userId: user._id });
 
+    res.json({
+      user: { id: user._id, name: user.name, email: user.email },
+      token,
+    });
+  } catch (err) {
+    console.error("Signup error:", err);
+    res.status(500).json({ message: "Server error" });
   }
-  catch(error){
-res.status(500).json({ message: `Error during login: ${error}` });
+};
+
+
+exports.login = async (req, res) => {
+  try {
+    console.log("Login request:", req.body);
+
+    const { email, password } = req.body;
+
+    if (!email || !password)
+      return res.status(400).json({ message: "All fields required" });
+
+    const user = await User.findOne({ email });
+    console.log("Found user:", user);
+
+    if (!user) return res.status(400).json({ message: "Invalid credentials" });
+
+    const ok = await bcrypt.compare(password, user.passwordHash);
+    console.log(ok);
+    
+
+    if (!ok) return res.status(400).json({ message: "Invalid credentials" });
+
+    const token = jwt.sign(
+      { id: user._id },
+      process.env.JWT_SECRET || "secret123",
+      { expiresIn: "7d" }
+    );
+
+    res.json({
+      user: { id: user._id, name: user.name, email: user.email },
+      token,
+    });
+  } catch (err) {
+    console.error("Login error:", err);
+    res.status(500).json({ message: "Server error" });
   }
-}
-
-
-
-// Profile update and other functionalities can be added here
-
-const Profile = (req,res)=>{
-  
-  res.send({message:"Profile updated successfully", User:req.user});
-}
-module.exports = { signup, login , Profile};
+};
